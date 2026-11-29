@@ -1,0 +1,59 @@
+@charset "UTF-8";
+/* sales-v8：疊加在 sales-v7.css 之後的 FB 廣告轉換優化樣式。 */
+/* 字型：原本宣告 Noto 但沒有載入網路字型，改用各平台內建中文字型，不需額外下載。 */
+:root{--serif:Georgia,"Songti TC","Noto Serif CJK TC","Noto Serif TC","PMingLiU",serif}
+body{font-family:"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+
+/* 防機器人欄位（honeypot）：真人看不到 */
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* 系統畫面：圖片改成按鈕，點擊放大，不再離開頁面 */
+button.demo-image{display:block;padding:0;background:none;font:inherit;cursor:zoom-in;width:calc(100% - 2rem);text-align:inherit}
+button.demo-image.phone-image{width:min(58%,220px)}
+button.demo-image:hover img{opacity:.94}
+
+/* 年費：主推創始方案，正式年費只當對照 */
+.plans.pricing-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:stretch}
+.plan-badge{display:inline-block;margin:0 0 .6rem!important;padding:.2rem .75rem;border-radius:100px;background:var(--plum);color:#fff!important;font-size:.82rem;font-weight:700}
+.plan .plan-anchor{margin-top:.6rem;color:var(--muted)}
+.plan .plan-anchor s{text-decoration-thickness:2px}
+.plan-steps{display:flex;flex-direction:column;gap:.4rem}
+.steps,.thanks-steps{list-style:none;padding:0;margin:.6rem 0 0;counter-reset:step}
+.steps li,.thanks-steps li{counter-increment:step;position:relative;padding:.55rem 0 .55rem 2.6rem;border-bottom:1px solid var(--line)}
+.steps li::before,.thanks-steps li::before{content:counter(step);position:absolute;left:0;top:.6rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--pink);color:var(--plum-dark);font-weight:750;display:grid;place-items:center;font-size:.9rem}
+.steps span,.thanks-steps span{display:block;color:var(--muted);font-size:.93rem}
+.plan-steps .fine{margin-top:auto;padding-top:.8rem}
+
+/* 保留名額表單 */
+.reserve-form .button{width:100%;margin-top:.6rem;font-size:1.05rem;min-height:52px}
+.reserve-form .check{margin:.9rem 0 .2rem!important}
+.reserve-form .privacy-note{margin:.1rem 0 .4rem;font-size:.85rem;color:var(--muted)}
+.reserve-form .privacy-note p{margin-top:.3rem}
+.form-fine{font-size:.85rem;color:var(--muted);margin-top:.6rem!important;text-align:center}
+.reserve-form button[disabled]{opacity:.7}
+.line-alt{margin-top:1rem;color:var(--muted)}
+.line-alt .button{margin-left:.4rem}
+.contact-title{margin:.8rem 0 .4rem}
+.thanks{min-height:70vh}
+.thanks h1{margin-bottom:.6rem}
+.thanks-steps{max-width:36rem;margin-top:1.3rem}
+blockquote.surface{margin:0}
+
+/* 首屏與手機 */
+.hero-actions .button:first-child{min-width:12rem}
+@media(max-width:770px){
+  .price-numerals{font-size:clamp(3.2rem,15vw,3.9rem)}
+  .price-numerals-wide{font-size:clamp(2.4rem,10vw,3rem)}
+  h1{font-size:clamp(2rem,8.4vw,2.35rem)}
+  .hero{padding-top:1.6rem}
+  .hero-pricing{margin-top:.9rem;padding-block:.5rem}
+  .hero-actions{margin-top:1.1rem}
+  .hero-actions .button{flex:1 1 100%}
+  .hero-photo img{aspect-ratio:1.7}
+  .plans.pricing-layout{grid-template-columns:1fr}
+  .sticky{transition:transform .25s ease}
+  .sticky.is-hidden{transform:translateY(115%)}
+  .nav-cta{font-size:.9rem;padding-inline:.9rem}
+}
+.reserve-form .check{font-weight:500}
+@media(max-width:770px){.hero h1 .desktop-break{display:inline}.thanks h1{font-size:clamp(1.8rem,7.4vw,2.2rem)}}

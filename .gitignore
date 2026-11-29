@@ -1,0 +1,4 @@
+site-config.php
+review-config.php
+*.sqlite
+.DS_Store
