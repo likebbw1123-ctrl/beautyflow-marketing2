@@ -323,3 +323,25 @@ body.lp{padding-bottom:84px}
 .hero h1{font-size:clamp(1.85rem,1.2rem + 3.4vw,3.6rem)}
 .hero h1 em{font-size:1.18em}
 @media (max-width:599px){.center-cta .btn{width:100%}}
+
+/* v3 自助試用：導覽登入、三欄方案、試用卡 */
+.topbar-cta{display:flex;align-items:center;gap:.9rem}
+.topbar-login{color:rgba(255,255,255,.85);text-decoration:none;font-weight:700;font-size:.9375rem}
+.topbar-login:hover{color:var(--white)}
+.plans3{display:grid;gap:1.25rem;max-width:1080px;margin-inline:auto;align-items:stretch}
+.plan3{position:relative;display:flex;flex-direction:column;padding:2rem 1.5rem 1.5rem;border-radius:var(--r-lg);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.plan3 h3{color:var(--plum-700)}
+.plan3-price{margin-top:.5rem;font-size:2.6rem;font-weight:900;line-height:1.1;letter-spacing:-.02em;color:var(--plum-800);font-variant-numeric:tabular-nums}
+.plan3-price span{font-size:1rem;font-weight:600;color:var(--muted);margin-left:.35rem;letter-spacing:0}
+.plan3-note{margin-top:.4rem;color:var(--muted);font-size:.9375rem}
+.plan3 .checks{flex:1;margin:1.1rem 0 1.4rem}
+.plan3.is-best{border:2px solid transparent;background:linear-gradient(var(--white),var(--white)) padding-box,linear-gradient(135deg,var(--rose-300),var(--gold),var(--plum-500)) border-box;box-shadow:var(--shadow)}
+.trial-card .btn-lg{margin-top:1.25rem}
+.trial-card .btn-micro{text-align:center;margin-top:.75rem;font-size:.875rem;color:var(--muted)}
+.trial-steps{display:grid;gap:.6rem;margin-top:1rem;counter-reset:t}
+.trial-steps li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;column-gap:.8rem;align-items:center;padding:.75rem .85rem;border-radius:var(--r-md);background:var(--cream)}
+.trial-steps li::before{content:counter(t);grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--rose-500),var(--rose-600));color:var(--white);font-weight:800}
+.trial-steps small{color:var(--muted);font-size:.85rem}
+@media (min-width:860px){.plans3{grid-template-columns:repeat(3,1fr)}.plan3.is-best{transform:translateY(-10px)}}
+@media (max-width:859px){.plans3 .is-best{order:-1}}
+@media (max-width:420px){.topbar-login{font-size:.875rem}}

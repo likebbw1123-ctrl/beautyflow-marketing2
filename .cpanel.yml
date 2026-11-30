@@ -2,18 +2,31 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/zuoaffay/demo3.alliance168.com/beautyflow-marketing2/
+    - /bin/cp account.php $DEPLOYPATH
     - /bin/cp ad-preview.php $DEPLOYPATH
     - /bin/cp admin.php $DEPLOYPATH
+    - /bin/cp billing.php $DEPLOYPATH
+    - /bin/cp checkout.php $DEPLOYPATH
     - /bin/cp contact.php $DEPLOYPATH
     - /bin/cp core.php $DEPLOYPATH
+    - /bin/cp cron.php $DEPLOYPATH
     - /bin/cp delivery.php $DEPLOYPATH
     - /bin/cp experiments.php $DEPLOYPATH
+    - /bin/cp forgot.php $DEPLOYPATH
     - /bin/cp index.php $DEPLOYPATH
     - /bin/cp inquiry-check.php $DEPLOYPATH
     - /bin/cp inquiry.php $DEPLOYPATH
+    - /bin/cp login.php $DEPLOYPATH
+    - /bin/cp mailer.php $DEPLOYPATH
+    - /bin/cp member-ui.php $DEPLOYPATH
+    - /bin/cp newebpay.php $DEPLOYPATH
+    - /bin/cp notify.php $DEPLOYPATH
     - /bin/cp reserve-form.php $DEPLOYPATH
-    - /bin/cp thanks.php $DEPLOYPATH
+    - /bin/cp return.php $DEPLOYPATH
+    - /bin/cp signup.php $DEPLOYPATH
     - /bin/cp site-config.example.php $DEPLOYPATH
+    - /bin/cp terms.php $DEPLOYPATH
+    - /bin/cp thanks.php $DEPLOYPATH
     - /bin/cp lp.css $DEPLOYPATH
     - /bin/cp sales-v3.css $DEPLOYPATH
     - /bin/cp sales-v4.css $DEPLOYPATH
@@ -21,8 +34,10 @@ deployment:
     - /bin/cp sales-v6.css $DEPLOYPATH
     - /bin/cp sales-v7.css $DEPLOYPATH
     - /bin/cp sales-v8.css $DEPLOYPATH
-    - /bin/cp style.css $DEPLOYPATH
+    - /bin/cp admin-v3.css $DEPLOYPATH
+    - /bin/cp account-v3.css $DEPLOYPATH
     - /bin/cp experience.js $DEPLOYPATH
     - /bin/cp pixel.js $DEPLOYPATH
     - /bin/cp tracking.js $DEPLOYPATH
+    - /bin/cp checkout.js $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH

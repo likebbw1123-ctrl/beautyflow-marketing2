@@ -17,12 +17,15 @@ function sendCsp(bool $pixel = false): void {
 }
 sendCsp();
 header('Cache-Control: no-store');
-ini_set('session.use_strict_mode', '1');
-session_name('beautyflow_marketing');
-session_set_cookie_params(['path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Lax']);
-session_start();
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-$_SESSION['visit'] ??= bin2hex(random_bytes(16));
+// 金流回呼（notify.php / return.php）定義 BF_NO_SESSION：不開 session，避免跨站 POST 時覆蓋使用者的登入 Cookie。
+if (!defined('BF_NO_SESSION')) {
+    ini_set('session.use_strict_mode', '1');
+    session_name('beautyflow_marketing');
+    session_set_cookie_params(['path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    $_SESSION['visit'] ??= bin2hex(random_bytes(16));
+}
 
 const INDUSTRIES = ['美容', '美甲', '美睫', 'SPA', '其他'];
 const STAGES = ['新詢問','已聯絡','有效詢問','洽談中','已成交','未成交'];
@@ -175,6 +178,7 @@ function saveAdminHash(string $newHash): void {
         throw new DomainException('密碼更新失敗，請稍後再試。');
     }
     @chmod($file, 0600);
+    if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true); // 避免 OPcache 在幾秒內仍讀到舊內容
     adminHash($newHash);
 }
 

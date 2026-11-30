@@ -15,6 +15,11 @@
   fbq('track', 'PageView');
   const lead = document.body.dataset.leadEvent;
   if (lead) fbq('track', 'Lead', {content_name: 'founder_reservation'}, {eventID: lead});
+  // 伺服器端排好的事件（註冊完成 StartTrial／CompleteRegistration、付款完成 Subscribe 等），每個事件帶 eventID 方便日後與轉換 API 去重。
+  try {
+    const list = JSON.parse(document.body.dataset.pixelEvents || '[]');
+    for (const e of list) if (e && e.n) fbq('track', e.n, e.p || {}, e.id ? {eventID: e.id} : undefined);
+  } catch (_) { /* ignore */ }
   document.addEventListener('click', e => {
     const el = e.target.closest('a[data-pixel-event]');
     if (el) fbq('track', el.dataset.pixelEvent);

@@ -1,4 +1,12 @@
+# 秘密與資料：不進 GitHub
 site-config.php
 review-config.php
+admin-hash.php
+newebpay.php.local
 *.sqlite
+*.sqlite-journal
+*.key
+.env
+.env.*
+test-clock
 .DS_Store

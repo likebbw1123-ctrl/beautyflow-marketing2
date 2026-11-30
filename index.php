@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/core.php';
 require __DIR__.'/inquiry.php';
 require __DIR__.'/reserve-form.php';
+require __DIR__.'/billing.php';
 
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
@@ -12,13 +13,17 @@ if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
 }
 try { $db = db(); } catch (Throwable) { $db = null; }
 $config = settings($db);
-$open = $db && inquiryOpen($config);
+$biz = plan($config);
+// 自助試用模式：後台開放後，首頁 CTA 改為「免費試用」並顯示月繳／年繳方案；未開放時維持原本登記流程。
+$saas = $db && signupOpen($config);
+if ($db) lifecycleTick($db);
+$open = !$saas && $db && inquiryOpen($config);
 $pixel = metaPixelId($config);
 sendCsp($pixel !== '');
 captureCampaign();
 // 首頁主標：後台「首頁主標」存在 hero_copy；未設定時用新的預設主標 gloves，舊的 booking／care 仍可選。
 $copy = in_array($config['hero_copy'] ?? '', ['booking', 'care'], true) ? $config['hero_copy'] : 'gloves';
-if ($open) {
+if ($open || $saas) {
     try {
         track($db,$_SESSION['visit'].':page_view','page_view',visitSource());
         $variant = experiment($db);
@@ -48,6 +53,10 @@ $reserveOpen = $open && $hasFounder;
 $ctaHref = $open ? '#reserve' : ($line ?: '#demo');
 $ctaLabel = $reserveOpen ? '搶前 '.(int)$config['slots'].' 家創始價' : ($open ? '留下聯絡方式' : ($line ? '加 LINE 問創始價' : '先看系統畫面'));
 $ctaShort = $reserveOpen ? '搶創始價' : ($open ? '留下聯絡' : ($line ? '加 LINE 詢問' : '先看畫面'));
+$trialDays = (int)$biz['trial_days'];
+$foundersLeft = $saas ? foundersLeft($db, $config) : 0;
+$priceMonthly = (int)$biz['price_monthly']; $priceAnnual = (int)$biz['price_annual']; $founderAnnual2 = (int)$biz['founder_annual'];
+if ($saas) { $ctaHref = 'signup.php'; $ctaLabel = '免費試用 '.$trialDays.' 天'; $ctaShort = '免費試用'; }
 // 社會證明：取得店家同意的真實回饋後，把下行改成 true，並替換 #proof 區塊內的佔位文字。
 $showProof = false;
 $siteUrl = 'https://demo3.alliance168.com/' . basename(__DIR__) . '/';
@@ -57,7 +66,7 @@ $siteUrl = 'https://demo3.alliance168.com/' . basename(__DIR__) . '/';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="做到一半還要拔手套回 LINE？BeautyFlow 讓客人用手機 24 小時自己選服務和時段，你在同一份行事曆接單。<?= $hasFounder ? '創始店家年費 NT$'.number_format($plans['founder']['annual']).'，限前 '.(int)$config['slots'].' 家。' : '' ?>">
+<meta name="description" content="做到一半還要拔手套回 LINE？BeautyFlow 讓客人用手機 24 小時自己選服務和時段，你在同一份行事曆接單。<?= $saas ? '免費試用 '.$trialDays.' 天，不用綁卡。' : '' ?><?= !$saas && $hasFounder ? '創始店家年費 NT$'.number_format($plans['founder']['annual']).'，限前 '.(int)$config['slots'].' 家。' : '' ?>">
 <meta name="robots" content="<?= bfEnv('BF_INDEX_APPROVED') === '1' && bfEnv('BF_TERMS_NOTICE') && $open ? 'index,follow' : 'noindex,follow' ?>"><link rel="canonical" href="<?= $siteUrl ?>">
 <meta property="og:title" content="做到一半手套拔下來回訊息？該結束了。｜BeautyFlow">
 <meta property="og:description" content="讓預約自己發生，你的手只留給客人。客人手機自選時段，店家一份行事曆接單。<?= $hasFounder ? "創始店家限前 ".(int)$config["slots"]." 家，" : "" ?>不用綁卡。">
@@ -82,13 +91,14 @@ $slots = (int)$config['slots'];
 $founderAnnual = number_format($plans['founder']['annual']);
 $regularAnnual = number_format($plans['regular']['annual']);
 $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : ($open ? '3 個欄位・不用付款' : ($line ? '直接在 LINE 問，不用填表' : '不用登入，直接看真實畫面'));
+if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動轉免費版';
 ?>
 <body class="lp"<?= $pixel ? ' data-pixel="'.esc($pixel).'"' : '' ?>>
 <a class="skip" href="#main">跳至主要內容</a>
 <header class="topbar"><nav class="container topbar-inner" aria-label="主要導覽">
 <a class="logo" href="./"><span class="logo-mark" aria-hidden="true">B</span>BeautyFlow</a>
-<div class="topbar-links"><a href="#compare">為什麼換</a><a href="#demo">系統畫面</a><a href="#pricing">創始價</a><a href="#faq">常見問題</a></div>
-<a class="btn btn-sm btn-light" href="<?= esc($ctaHref) ?>"<?= $ctaAttr ?>><?= esc($ctaShort) ?></a>
+<div class="topbar-links"><a href="#compare">為什麼換</a><a href="#demo">系統畫面</a><a href="#pricing"><?= $saas ? '方案價格' : '創始價' ?></a><a href="#faq">常見問題</a></div>
+<div class="topbar-cta"><?php if ($saas): ?><a class="topbar-login" href="login.php">登入</a><?php endif; ?><a class="btn btn-sm btn-light" href="<?= esc($ctaHref) ?>"<?= $ctaAttr ?>><?= esc($ctaShort) ?></a></div>
 </nav></header>
 
 <main id="main">
@@ -97,7 +107,8 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 <div class="hero-glow" aria-hidden="true"></div>
 <div class="container hero-grid">
 <div class="hero-copy">
-<?php if ($hasFounder): ?><p class="pill"><span class="pill-dot" aria-hidden="true"></span><?= $reserveOpen ? '創始店家招募中' : '創始店家方案' ?>・限前 <?= $slots ?> 家</p><?php else: ?><p class="pill">美容・美甲・美睫・SPA 線上預約</p><?php endif; ?>
+<?php if ($saas): ?><p class="pill"><span class="pill-dot" aria-hidden="true"></span><?= $trialDays ?> 天免費試用・不用綁卡<?= $foundersLeft > 0 ? '・創始店家剩 '.$foundersLeft.' 名' : '' ?></p>
+<?php else: ?><?php if ($hasFounder): ?><p class="pill"><span class="pill-dot" aria-hidden="true"></span><?= $reserveOpen ? '創始店家招募中' : '創始店家方案' ?>・限前 <?= $slots ?> 家</p><?php else: ?><p class="pill">美容・美甲・美睫・SPA 線上預約</p><?php endif; ?><?php endif; ?>
 <?php if ($copy === 'care'): ?>
 <h1>少回幾輪 LINE，<br><em>把時間留給顧客。</em></h1>
 <p class="hero-lead">服務、價格、可約時段放在同一頁。客人用手機自己約，你在同一份行事曆接單。</p>
@@ -113,10 +124,17 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 <?php if ($ctaHref === '#demo'): ?><a class="btn btn-ghost btn-lg" href="#pricing">看創始價</a><?php else: ?><a class="btn btn-ghost btn-lg" href="#demo">看系統畫面</a><?php endif; ?>
 </div>
 <p class="cta-micro"><?= esc($ctaMicro) ?></p>
+<?php if ($saas): ?>
+<ul class="hero-trust" aria-label="重點">
+<li>全功能試用 <?= $trialDays ?> 天</li><li>不用綁信用卡</li><li>沒升級自動轉免費版</li>
+</ul>
+<p class="hero-price">專業版 <strong>NT$<?= number_format($priceMonthly) ?></strong> / 月起<span>年繳換算每天約 NT$<?= number_format($priceAnnual / 365) ?></span></p>
+<?php else: ?>
 <ul class="hero-trust" aria-label="重點">
 <li>客人 24 小時自己約</li><li>一份行事曆接全部</li><li>同意方案才付款</li>
 </ul>
 <p class="hero-price"><?= $hasFounder ? '創始店家年費' : '年費' ?> <strong>NT$<?= number_format($highlight['annual']) ?></strong><?php if ($hasFounder && $savings > 0): ?> <s>NT$<?= $regularAnnual ?></s><?php endif; ?><span>換算每天約 NT$<?= $heroAmount ?></span></p>
+<?php endif; ?>
 </div>
 <div class="hero-visual" aria-hidden="true">
 <div class="arch"><picture><source srcset="assets/hero-v2.webp" type="image/webp"><img src="assets/hero-v2.jpg" width="720" height="900" fetchpriority="high" alt=""></picture></div>
@@ -208,6 +226,40 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 </div></section>
 <?php endif; ?>
 
+<?php if ($saas): ?>
+<!-- ⑤ 方案（自助試用模式） -->
+<section class="section" id="pricing">
+<div class="container">
+<div class="head center" data-reveal><p class="eyebrow">方案與價格</p><h2>先免費用 <?= $trialDays ?> 天，<br class="br-m">滿意再付費。</h2><p>試用期間所有功能都開放。到期沒升級，帳號自動改成免費版，資料全部留著。</p></div>
+<div class="plans3">
+<article class="plan3" data-reveal>
+<h3>免費試用</h3>
+<p class="plan3-price">NT$0<span><?= $trialDays ?> 天</span></p>
+<p class="plan3-note">不用信用卡，註冊完馬上能用</p>
+<ul class="checks"><li>專業版全部功能</li><li>人員數、預約數不限</li><li>到期前寄信提醒，不會偷偷扣款</li></ul>
+<a class="btn btn-outline btn-block" href="signup.php">開始免費試用</a>
+</article>
+<article class="plan3" data-reveal>
+<h3>專業版・月繳</h3>
+<p class="plan3-price">NT$<?= number_format($priceMonthly) ?><span>/ 月</span></p>
+<p class="plan3-note">每月自動扣款，隨時取消</p>
+<ul class="checks"><li>專屬手機預約頁＋服務價目</li><li>客人 24 小時自己選時段</li><li>店家行事曆＋預約訂單清單</li></ul>
+<a class="btn btn-dark btn-block" href="signup.php">先試用，再決定</a>
+</article>
+<article class="plan3 is-best" data-reveal>
+<p class="ribbon"><?= $foundersLeft > 0 ? '創始店家 8 折・剩 '.$foundersLeft.' 名' : '年繳最划算' ?></p>
+<h3>專業版・年繳</h3>
+<?php if ($foundersLeft > 0): ?><p class="plan3-price">NT$<?= number_format($founderAnnual2) ?><span>/ 年</span></p><p class="plan3-note">原價 <s>NT$<?= number_format($priceAnnual) ?></s>・換算每月約 NT$<?= number_format($founderAnnual2 / 12) ?></p>
+<?php else: ?><p class="plan3-price">NT$<?= number_format($priceAnnual) ?><span>/ 年</span></p><p class="plan3-note">換算每月約 NT$<?= number_format($priceAnnual / 12) ?>，比月繳一年省 NT$<?= number_format(12 * $priceMonthly - $priceAnnual) ?></p><?php endif; ?>
+<ul class="checks"><li>月繳的全部功能</li><li>一年只付一次</li><?php if ($foundersLeft > 0): ?><li>創始價續約維持不變</li><?php else: ?><li>隨時取消續訂</li><?php endif; ?></ul>
+<a class="btn btn-primary btn-block" href="signup.php">免費試用 <?= $trialDays ?> 天<span class="btn-arrow" aria-hidden="true">→</span></a>
+</article>
+</div>
+<p class="caption">試用到期未升級：免費版可用 <?= (int)$biz['free_staff'] ?> 位人員、每月 <?= (int)$biz['free_booking_cap'] ?> 筆預約。付款由藍新金流處理，本站不保存卡號。<?php if ($foundersLeft > 0): ?>創始名額依實際完成訂閱的順序計算，數字即時更新。<?php endif; ?></p>
+</div>
+</section>
+
+<?php else: ?>
 <!-- ⑤ 創始價 -->
 <section class="section" id="pricing">
 <div class="container">
@@ -241,17 +293,27 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 </div>
 </section>
 
+<?php endif; ?>
 <!-- ⑥ FAQ -->
 <section class="section section-cream" id="faq">
 <div class="container faq-wrap">
 <div class="head" data-reveal><p class="eyebrow">下手前，先問清楚</p><h2>常見問題</h2></div>
 <div class="faq">
+<?php if ($saas): ?>
+<details><summary>試用要綁信用卡嗎？到期會自動扣款嗎？</summary><p>不用綁卡。<?= $trialDays ?> 天到期前我們會寄信提醒你；沒有綁卡就不會扣款，帳號自動改成免費版，資料都會保留。</p></details>
+<details><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結貼在 LINE、IG，讓客人先自己看服務和時段；需要個別聊的，照樣用 LINE。</p></details>
+<details><summary>怎麼付款？可以隨時取消嗎？</summary><p>月繳或年繳都用信用卡自動扣款（藍新金流），年繳也可以選一次付清（信用卡、ATM、超商）。在「我的帳號」按一下就能取消續訂，已付的期間照常使用。</p></details>
+<details><summary>試用期間就綁卡，會馬上扣錢嗎？</summary><p>不會。綁卡時藍新會做一筆 10 元驗證並立即取消，第一期在試用到期日才扣款，試用天數不會少。</p></details>
+<details><summary>免費版能做什麼？</summary><p>免費版可用 <?= (int)$biz['free_staff'] ?> 位人員、每月 <?= (int)$biz['free_booking_cap'] ?> 筆預約，適合剛起步的個人工作室。人數或預約變多，再升級專業版就好。</p></details>
+<?php if ($foundersLeft > 0): ?><details><summary>創始店家價是什麼？</summary><p>前 <?= (int)$biz['founder_slots'] ?> 家年繳訂閱的店家，年費 NT$<?= number_format($founderAnnual2) ?>（原價 NT$<?= number_format($priceAnnual) ?>），續約維持同價。目前剩 <?= $foundersLeft ?> 名，以完成訂閱的順序計算。</p></details><?php endif; ?>
+<?php else: ?>
 <details><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結丟給客人，讓他們先自己看服務和時段；需要個別聊的，照樣用 LINE 聯絡。</p></details>
 <details><summary>保留名額要付錢或綁卡嗎？</summary><p>不用。<?= $open ? '<a href="#reserve">填表保留名額</a>' : '保留名額' ?>只要店名、店型和 LINE ID 或手機，確認方案內容後才需要年繳。</p></details>
 <details><summary>可以月付或每天付嗎？</summary><p>頁面上的每月、每天金額是年費換算，方便你比較。收費方式規劃為一次年繳。</p></details>
 <details><summary>多家分店、好幾位美容師能用嗎？</summary><p>聯繫時告訴我們店數和要使用的人員，我們會說明適合的開通方式。</p></details>
 <details><summary>創始價第二年還有嗎？</summary><p>續約價格和適用條件會在開通前講清楚，以開通前提供的方案內容為準。</p></details>
 <details><summary>現在還搶得到創始名額嗎？</summary><p><?php if ($open): ?>可以。<a href="#reserve">填表</a>就能保留，創始價照填表順序計算，限前 <?= $slots ?> 家。<?php elseif ($line): ?>可以先<a href="<?= esc($line) ?>" target="_blank" rel="noopener">加官方 LINE</a>詢問名額。<?php else: ?>名額登記即將開放，可以先<a href="#demo">看看系統畫面</a>。<?php endif; ?></p></details>
+<?php endif; ?>
 </div>
 </div>
 </section>
@@ -259,6 +321,20 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 <!-- ⑦ 最後行動 -->
 <section class="section final" id="launch">
 <div class="container final-grid">
+<?php if ($saas): ?>
+<div class="final-copy" data-reveal>
+<p class="eyebrow eyebrow-light"><?= $trialDays ?> 天免費試用</p>
+<h2>下一個拔手套回訊息的，<br><em>不該是你。</em></h2>
+<p>今天開好帳號，今晚就把預約連結丟給客人。<?= $trialDays ?> 天內不滿意，什麼都不用做。</p>
+<ul class="final-points"><li>不用綁卡</li><li>到期前提醒</li><li>資料永遠保留</li></ul>
+</div>
+<div class="form-shell trial-card" data-reveal>
+<p class="form-title">開始免費試用<span>約 1 分鐘</span></p>
+<ol class="trial-steps"><li><b>填店名、Email、密碼</b><small>手機選填，不用信用卡</small></li><li><b>立刻進入帳號</b><small>試用天數、方案一目了然</small></li><li><b>滿意再升級</b><small>月繳 NT$<?= number_format($priceMonthly) ?>／年繳 NT$<?= number_format($foundersLeft > 0 ? $founderAnnual2 : $priceAnnual) ?></small></li></ol>
+<a class="btn btn-primary btn-block btn-lg" href="signup.php">免費試用 <?= $trialDays ?> 天<span class="btn-arrow" aria-hidden="true">→</span></a>
+<p class="btn-micro">已經有帳號？<a href="login.php">登入</a></p>
+</div>
+<?php else: ?>
 <div class="final-copy" data-reveal>
 <p class="eyebrow eyebrow-light"><?= $hasFounder ? '創始店家・限前 '.$slots.' 家' : 'BeautyFlow' ?></p>
 <?php if ($open && $hasFounder): ?>
@@ -284,6 +360,7 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 <?php else: ?>
 <div class="form-shell closed" data-reveal><p class="form-title">名額登記準備中</p><p>線上登記開放後就能卡位。現在先看看系統畫面和創始價。</p><div class="stack"><a class="btn btn-primary btn-block" href="#demo">先看系統畫面</a><a class="btn btn-outline btn-block" href="#pricing">看創始價</a></div></div>
 <?php endif; ?>
+<?php endif; ?>
 </div>
 </section>
 
@@ -293,14 +370,14 @@ $ctaMicro = $reserveOpen ? '30 秒填完・不用綁卡・不會自動扣款' : 
 </div></section>
 
 <section class="section section-slim privacy" id="privacy"><div class="container reading"><h2>隱私與使用說明</h2>
-<dl class="terms"><div><dt>瀏覽與體驗</dt><dd>瀏覽商品資訊及系統畫面無須登入或填寫聯絡資料。本站不收取任何付款。</dd></div>
+<dl class="terms"><div><dt>瀏覽與體驗</dt><dd>瀏覽商品資訊及系統畫面無須登入或填寫聯絡資料。<?= $saas ? '訂閱付款由藍新金流處理，本站不保存信用卡號。完整內容見<a href="terms.php">服務條款與隱私權</a>。' : '本站不收取任何付款。' ?></dd></div>
 <div><dt>Cookie</dt><dd>網站使用維持網站運作所需的 Cookie。<?php if ($pixel): ?>本站使用 Meta Pixel 衡量廣告成效，Meta 可能透過 Cookie 接收瀏覽與登記事件（不含你填寫的表單內容）。<?php endif; ?>系統畫面使用示範資料。</dd></div>
-<?php if ($open): ?><div><dt>公司及客服</dt><dd><?= esc($config['company'] ?? '') ?> <?php if (!empty($config['support_email'])): ?><a href="mailto:<?= esc($config['support_email']) ?>"><?= esc($config['support_email']) ?></a><?php endif; ?></dd></div><div><dt>個資告知</dt><dd><?= esc(bfEnv('BF_PRIVACY_NOTICE') ?: '') ?></dd></div><?php if (bfEnv('BF_TERMS_NOTICE')): ?><div><dt>服務條款</dt><dd><?= esc(bfEnv('BF_TERMS_NOTICE')) ?></dd></div><?php endif; ?><?php else: ?><div><dt>正式服務</dt><dd>開放線上登記時，會同時提供個資告知及客服資訊。開通前會提供適用方案與服務條款。</dd></div><?php endif; ?></dl>
+<?php if ($open || $saas): ?><div><dt>公司及客服</dt><dd><?= esc($config['company'] ?? '') ?> <?php if (!empty($config['support_email'])): ?><a href="mailto:<?= esc($config['support_email']) ?>"><?= esc($config['support_email']) ?></a><?php endif; ?></dd></div><div><dt>個資告知</dt><dd><?= esc(bfEnv('BF_PRIVACY_NOTICE') ?: '') ?></dd></div><?php if (bfEnv('BF_TERMS_NOTICE')): ?><div><dt>服務條款</dt><dd><?= esc(bfEnv('BF_TERMS_NOTICE')) ?></dd></div><?php endif; ?><?php else: ?><div><dt>正式服務</dt><dd>開放線上登記時，會同時提供個資告知及客服資訊。開通前會提供適用方案與服務條款。</dd></div><?php endif; ?></dl>
 </div></section>
 </main>
-<footer class="footer"><div class="container footer-inner"><a class="logo" href="./"><span class="logo-mark" aria-hidden="true">B</span>BeautyFlow</a><nav aria-label="頁尾"><a href="#about">關於品牌</a><a href="#privacy">隱私與使用說明</a><a href="<?= $open ? '#reserve' : '#launch' ?>"><?= $reserveOpen ? '搶創始價' : '方案與開通' ?></a></nav></div></footer>
+<footer class="footer"><div class="container footer-inner"><a class="logo" href="./"><span class="logo-mark" aria-hidden="true">B</span>BeautyFlow</a><nav aria-label="頁尾"><a href="#about">關於品牌</a><a href="#privacy">隱私與使用說明</a><?php if ($saas): ?><a href="login.php">會員登入</a><a href="terms.php">服務條款</a><?php endif; ?><a href="<?= $saas ? 'signup.php' : ($open ? '#reserve' : '#launch') ?>"><?= $saas ? '免費試用' : ($reserveOpen ? '搶創始價' : '方案與開通') ?></a></nav></div></footer>
 <div class="sticky-cta" aria-label="快速操作" data-sticky>
-<div class="sticky-info"><b>NT$<?= number_format($highlight['annual']) ?> / 年</b><small><?= $hasFounder ? '創始價・限前 '.$slots.' 家' : '不用綁卡' ?></small></div>
+<?php if ($saas): ?><div class="sticky-info"><b>免費試用 <?= $trialDays ?> 天</b><small>不用綁卡・之後 NT$<?= number_format($priceMonthly) ?>/月起</small></div><?php else: ?><div class="sticky-info"><b>NT$<?= number_format($highlight['annual']) ?> / 年</b><small><?= $hasFounder ? '創始價・限前 '.$slots.' 家' : '不用綁卡' ?></small></div><?php endif; ?>
 <a class="btn btn-primary" href="<?= esc($ctaHref) ?>"<?= $ctaAttr ?>><?= esc($ctaShort) ?><span class="btn-arrow" aria-hidden="true">→</span></a>
 </div>
 </body></html>
