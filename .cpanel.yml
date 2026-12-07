@@ -37,6 +37,7 @@ deployment:
     - /bin/cp admin-v3.css $DEPLOYPATH
     - /bin/cp account-v3.css $DEPLOYPATH
     - /bin/cp experience.js $DEPLOYPATH
+    - /bin/cp reveal.js $DEPLOYPATH
     - /bin/cp pixel.js $DEPLOYPATH
     - /bin/cp tracking.js $DEPLOYPATH
     - /bin/cp checkout.js $DEPLOYPATH

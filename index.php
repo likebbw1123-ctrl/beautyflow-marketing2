@@ -81,7 +81,10 @@ $siteUrl = 'https://demo3.alliance168.com/' . basename(__DIR__) . '/';
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#24112b">
 <title>BeautyFlow｜讓預約自己發生・美業線上預約</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/NotoSansTC-lp.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lp.css">
+<script src="reveal.js"></script>
 <script defer src="experience.js"></script>
 <?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?>
 </head>
@@ -106,7 +109,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <section class="hero">
 <div class="hero-glow" aria-hidden="true"></div>
 <div class="container hero-grid">
-<div class="hero-copy">
+<div class="hero-copy" data-hero>
 <?php if ($saas): ?><p class="pill"><span class="pill-dot" aria-hidden="true"></span><?= $trialDays ?> 天免費試用・不用綁卡<?= $foundersLeft > 0 ? '・創始店家剩 '.$foundersLeft.' 名' : '' ?></p>
 <?php else: ?><?php if ($hasFounder): ?><p class="pill"><span class="pill-dot" aria-hidden="true"></span><?= $reserveOpen ? '創始店家招募中' : '創始店家方案' ?>・限前 <?= $slots ?> 家</p><?php else: ?><p class="pill">美容・美甲・美睫・SPA 線上預約</p><?php endif; ?><?php endif; ?>
 <?php if ($copy === 'care'): ?>
@@ -136,7 +139,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <p class="hero-price"><?= $hasFounder ? '創始店家年費' : '年費' ?> <strong>NT$<?= number_format($highlight['annual']) ?></strong><?php if ($hasFounder && $savings > 0): ?> <s>NT$<?= $regularAnnual ?></s><?php endif; ?><span>換算每天約 NT$<?= $heroAmount ?></span></p>
 <?php endif; ?>
 </div>
-<div class="hero-visual" aria-hidden="true">
+<div class="hero-visual" data-hero="visual" aria-hidden="true">
 <div class="arch"><picture><source srcset="assets/hero-v2.webp" type="image/webp"><img src="assets/hero-v2.jpg" width="720" height="900" fetchpriority="high" alt=""></picture></div>
 <div class="device-phone hero-phone"><div class="phone-notch"></div><img src="assets/booking.png" width="354" height="436" alt=""></div>
 <div class="float-card fc-1"><span class="fc-icon">✓</span><span><b>客人自己選時段</b><small>半夜也能約</small></span></div>
@@ -150,7 +153,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <div class="container">
 <div class="head center" data-reveal><p class="eyebrow">這些畫面，你一定不陌生</p><h2>手上在做指甲，<br class="br-m">手機一直在響。</h2><p>不是你不夠勤快，是預約不該靠你一則一則回。</p></div>
 <div class="compare">
-<article class="compare-card before" data-reveal>
+<article class="compare-card before" data-reveal="left">
 <p class="tag tag-muted">現在：預約全靠 LINE</p>
 <div class="chat" aria-label="LINE 對話示意">
 <p class="bubble in">請問週六下午還有空嗎？</p>
@@ -164,7 +167,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <p class="fine">對話為示意情境。</p>
 </article>
 <div class="compare-arrow" aria-hidden="true">→</div>
-<article class="compare-card after" data-reveal>
+<article class="compare-card after" data-reveal="right">
 <p class="tag tag-rose">換成 BeautyFlow：丟一個連結就好</p>
 <ol class="flow">
 <li><span>1</span><div><b>客人點開你的預約頁</b><small>服務、價格、要做多久，一眼看懂</small></div></li>
@@ -195,11 +198,11 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <div class="container">
 <div class="head center" data-reveal><p class="eyebrow eyebrow-light">不是概念圖，是真的系統</p><h2>客人這樣約，<br class="br-m">你這樣接。</h2><p>以下是實際系統畫面（示範資料），點一下可以放大。</p></div>
 <div class="showcase">
-<figure class="show-phone" data-reveal>
+<figure class="show-phone" data-reveal="left">
 <button class="device-phone device-btn" type="button" data-open-dialog="booking-experience" aria-label="放大查看手機預約畫面"><span class="phone-notch"></span><img src="assets/booking.png" width="354" height="436" loading="lazy" alt="手機預約頁的服務、價目及服務時間"></button>
 <figcaption><b>客人端｜手機上自己約</b><span>看服務價目 → 挑日期時段 → 填資料確認</span></figcaption>
 </figure>
-<figure class="show-laptop" data-reveal>
+<figure class="show-laptop" data-reveal="right">
 <button class="device-laptop device-btn" type="button" data-open-dialog="calendar-experience" aria-label="放大查看店家行事曆畫面"><span class="laptop-screen"><span class="laptop-bar"><i></i><i></i><i></i></span><img src="assets/booking-admin.png" width="884" height="570" loading="lazy" alt="店家後台的預約行事曆"></span><span class="laptop-base"></span></button>
 <figcaption><b>店家端｜一份行事曆接全部</b><span>日／週／月切換 → 每天排了誰一眼看完 → 訂單清單查單筆</span></figcaption>
 </figure>
@@ -214,7 +217,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <img src="assets/booking-admin.png" width="884" height="570" loading="lazy" alt="店家的預約行事曆畫面">
 <button class="btn btn-dark" type="button" data-close-dialog autofocus>關閉</button>
 </dialog>
-<ul class="industries" aria-label="適用店型" data-reveal><li><b>美容</b>護理項目多，時間長短先講清楚</li><li><b>美甲</b>單色、設計款、卸甲，客人自己選</li><li><b>美睫</b>接睫、維護分開約，不用來回問</li><li><b>SPA</b>課程多長、哪天有空，同一頁看完</li></ul>
+<ul class="industries" aria-label="適用店型"><li data-reveal><b>美容</b>護理項目多，時間長短先講清楚</li><li data-reveal><b>美甲</b>單色、設計款、卸甲，客人自己選</li><li data-reveal><b>美睫</b>接睫、維護分開約，不用來回問</li><li data-reveal><b>SPA</b>課程多長、哪天有空，同一頁看完</li></ul>
 </div>
 </section>
 
@@ -266,7 +269,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <div class="head center" data-reveal><p class="eyebrow"><?= $hasFounder ? '創始店家方案' : '年費方案' ?></p><h2><?= $hasFounder ? '前 '.$slots.' 家，<br class="br-m">用創始價開始。' : '一次年繳，<br class="br-m">費用清清楚楚。' ?></h2><p><?= $hasFounder ? '創始店家年費 NT$'.$founderAnnual.'，正式年費 NT$'.$regularAnnual.'。名額照登記順序，滿了就恢復正式年費。' : '開通前會提供完整方案與服務條款。' ?></p></div>
 <?php $tier = $hasFounder ? 'founder' : 'regular'; $plan = $plans[$tier]; ?>
 <div class="pricing">
-<article class="price-card<?= $hasFounder ? ' is-founder' : '' ?>" data-reveal>
+<article class="price-card<?= $hasFounder ? ' is-founder' : '' ?>" data-reveal="left">
 <?php if ($hasFounder): ?><p class="ribbon">限前 <?= $slots ?> 家</p><?php endif; ?>
 <h3><?= $hasFounder ? '創始店家方案' : '正式年費方案' ?></h3>
 <?php if ($hasFounder && $savings > 0): ?><p class="price-was">正式年費 <s>NT$<?= $regularAnnual ?></s></p><?php endif; ?>
@@ -279,7 +282,7 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <?php else: ?><a class="btn btn-dark btn-block" href="#demo">先看系統畫面</a><?php endif; ?>
 <?php if ($hasFounder): ?><p class="fine">創始價以名額保留順序為準，額滿後以正式年費計算。續約價格與服務條款會在開通前提供。</p><?php endif; ?>
 </article>
-<aside class="guarantee" data-reveal>
+<aside class="guarantee" data-reveal="right">
 <h3>先卡位，不用先掏錢</h3>
 <ul class="assure">
 <li><span aria-hidden="true">◇</span><div><b>不用綁卡</b><small>只留店名、店型、LINE ID 或手機，就能保留名額。</small></div></li>
@@ -297,22 +300,22 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <!-- ⑥ FAQ -->
 <section class="section section-cream" id="faq">
 <div class="container faq-wrap">
-<div class="head" data-reveal><p class="eyebrow">下手前，先問清楚</p><h2>常見問題</h2></div>
+<div class="head" data-reveal="left"><p class="eyebrow">下手前，先問清楚</p><h2>常見問題</h2></div>
 <div class="faq">
 <?php if ($saas): ?>
-<details><summary>試用要綁信用卡嗎？到期會自動扣款嗎？</summary><p>不用綁卡。<?= $trialDays ?> 天到期前我們會寄信提醒你；沒有綁卡就不會扣款，帳號自動改成免費版，資料都會保留。</p></details>
-<details><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結貼在 LINE、IG，讓客人先自己看服務和時段；需要個別聊的，照樣用 LINE。</p></details>
-<details><summary>怎麼付款？可以隨時取消嗎？</summary><p>月繳或年繳都用信用卡自動扣款（藍新金流），年繳也可以選一次付清（信用卡、ATM、超商）。在「我的帳號」按一下就能取消續訂，已付的期間照常使用。</p></details>
-<details><summary>試用期間就綁卡，會馬上扣錢嗎？</summary><p>不會。綁卡時藍新會做一筆 10 元驗證並立即取消，第一期在試用到期日才扣款，試用天數不會少。</p></details>
-<details><summary>免費版能做什麼？</summary><p>免費版可用 <?= (int)$biz['free_staff'] ?> 位人員、每月 <?= (int)$biz['free_booking_cap'] ?> 筆預約，適合剛起步的個人工作室。人數或預約變多，再升級專業版就好。</p></details>
-<?php if ($foundersLeft > 0): ?><details><summary>創始店家價是什麼？</summary><p>前 <?= (int)$biz['founder_slots'] ?> 家年繳訂閱的店家，年費 NT$<?= number_format($founderAnnual2) ?>（原價 NT$<?= number_format($priceAnnual) ?>），續約維持同價。目前剩 <?= $foundersLeft ?> 名，以完成訂閱的順序計算。</p></details><?php endif; ?>
+<details data-reveal><summary>試用要綁信用卡嗎？到期會自動扣款嗎？</summary><p>不用綁卡。<?= $trialDays ?> 天到期前我們會寄信提醒你；沒有綁卡就不會扣款，帳號自動改成免費版，資料都會保留。</p></details>
+<details data-reveal><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結貼在 LINE、IG，讓客人先自己看服務和時段；需要個別聊的，照樣用 LINE。</p></details>
+<details data-reveal><summary>怎麼付款？可以隨時取消嗎？</summary><p>月繳或年繳都用信用卡自動扣款（藍新金流），年繳也可以選一次付清（信用卡、ATM、超商）。在「我的帳號」按一下就能取消續訂，已付的期間照常使用。</p></details>
+<details data-reveal><summary>試用期間就綁卡，會馬上扣錢嗎？</summary><p>不會。綁卡時藍新會做一筆 10 元驗證並立即取消，第一期在試用到期日才扣款，試用天數不會少。</p></details>
+<details data-reveal><summary>免費版能做什麼？</summary><p>免費版可用 <?= (int)$biz['free_staff'] ?> 位人員、每月 <?= (int)$biz['free_booking_cap'] ?> 筆預約，適合剛起步的個人工作室。人數或預約變多，再升級專業版就好。</p></details>
+<?php if ($foundersLeft > 0): ?><details data-reveal><summary>創始店家價是什麼？</summary><p>前 <?= (int)$biz['founder_slots'] ?> 家年繳訂閱的店家，年費 NT$<?= number_format($founderAnnual2) ?>（原價 NT$<?= number_format($priceAnnual) ?>），續約維持同價。目前剩 <?= $foundersLeft ?> 名，以完成訂閱的順序計算。</p></details><?php endif; ?>
 <?php else: ?>
-<details><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結丟給客人，讓他們先自己看服務和時段；需要個別聊的，照樣用 LINE 聯絡。</p></details>
-<details><summary>保留名額要付錢或綁卡嗎？</summary><p>不用。<?= $open ? '<a href="#reserve">填表保留名額</a>' : '保留名額' ?>只要店名、店型和 LINE ID 或手機，確認方案內容後才需要年繳。</p></details>
-<details><summary>可以月付或每天付嗎？</summary><p>頁面上的每月、每天金額是年費換算，方便你比較。收費方式規劃為一次年繳。</p></details>
-<details><summary>多家分店、好幾位美容師能用嗎？</summary><p>聯繫時告訴我們店數和要使用的人員，我們會說明適合的開通方式。</p></details>
-<details><summary>創始價第二年還有嗎？</summary><p>續約價格和適用條件會在開通前講清楚，以開通前提供的方案內容為準。</p></details>
-<details><summary>現在還搶得到創始名額嗎？</summary><p><?php if ($open): ?>可以。<a href="#reserve">填表</a>就能保留，創始價照填表順序計算，限前 <?= $slots ?> 家。<?php elseif ($line): ?>可以先<a href="<?= esc($line) ?>" target="_blank" rel="noopener">加官方 LINE</a>詢問名額。<?php else: ?>名額登記即將開放，可以先<a href="#demo">看看系統畫面</a>。<?php endif; ?></p></details>
+<details data-reveal><summary>我已經用 LINE 接單了，還需要這個嗎？</summary><p>可以一起用。把預約連結丟給客人，讓他們先自己看服務和時段；需要個別聊的，照樣用 LINE 聯絡。</p></details>
+<details data-reveal><summary>保留名額要付錢或綁卡嗎？</summary><p>不用。<?= $open ? '<a href="#reserve">填表保留名額</a>' : '保留名額' ?>只要店名、店型和 LINE ID 或手機，確認方案內容後才需要年繳。</p></details>
+<details data-reveal><summary>可以月付或每天付嗎？</summary><p>頁面上的每月、每天金額是年費換算，方便你比較。收費方式規劃為一次年繳。</p></details>
+<details data-reveal><summary>多家分店、好幾位美容師能用嗎？</summary><p>聯繫時告訴我們店數和要使用的人員，我們會說明適合的開通方式。</p></details>
+<details data-reveal><summary>創始價第二年還有嗎？</summary><p>續約價格和適用條件會在開通前講清楚，以開通前提供的方案內容為準。</p></details>
+<details data-reveal><summary>現在還搶得到創始名額嗎？</summary><p><?php if ($open): ?>可以。<a href="#reserve">填表</a>就能保留，創始價照填表順序計算，限前 <?= $slots ?> 家。<?php elseif ($line): ?>可以先<a href="<?= esc($line) ?>" target="_blank" rel="noopener">加官方 LINE</a>詢問名額。<?php else: ?>名額登記即將開放，可以先<a href="#demo">看看系統畫面</a>。<?php endif; ?></p></details>
 <?php endif; ?>
 </div>
 </div>
@@ -322,20 +325,20 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <section class="section final" id="launch">
 <div class="container final-grid">
 <?php if ($saas): ?>
-<div class="final-copy" data-reveal>
+<div class="final-copy" data-reveal="left">
 <p class="eyebrow eyebrow-light"><?= $trialDays ?> 天免費試用</p>
 <h2>下一個拔手套回訊息的，<br><em>不該是你。</em></h2>
 <p>今天開好帳號，今晚就把預約連結丟給客人。<?= $trialDays ?> 天內不滿意，什麼都不用做。</p>
 <ul class="final-points"><li>不用綁卡</li><li>到期前提醒</li><li>資料永遠保留</li></ul>
 </div>
-<div class="form-shell trial-card" data-reveal>
+<div class="form-shell trial-card" data-reveal="right">
 <p class="form-title">開始免費試用<span>約 1 分鐘</span></p>
 <ol class="trial-steps"><li><b>填店名、Email、密碼</b><small>手機選填，不用信用卡</small></li><li><b>立刻進入帳號</b><small>試用天數、方案一目了然</small></li><li><b>滿意再升級</b><small>月繳 NT$<?= number_format($priceMonthly) ?>／年繳 NT$<?= number_format($foundersLeft > 0 ? $founderAnnual2 : $priceAnnual) ?></small></li></ol>
 <a class="btn btn-primary btn-block btn-lg" href="signup.php">免費試用 <?= $trialDays ?> 天<span class="btn-arrow" aria-hidden="true">→</span></a>
 <p class="btn-micro">已經有帳號？<a href="login.php">登入</a></p>
 </div>
 <?php else: ?>
-<div class="final-copy" data-reveal>
+<div class="final-copy" data-reveal="left">
 <p class="eyebrow eyebrow-light"><?= $hasFounder ? '創始店家・限前 '.$slots.' 家' : 'BeautyFlow' ?></p>
 <?php if ($open && $hasFounder): ?>
 <h2>下一個拔手套回訊息的，<br><em>不該是你。</em></h2>
@@ -351,22 +354,22 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <?php if ($line && $open): ?><p class="line-alt">想先問清楚？<a href="<?= esc($line) ?>" target="_blank" rel="noopener" data-pixel-event="Contact">加官方 LINE 直接問</a></p><?php endif; ?>
 </div>
 <?php if ($open): ?>
-<div class="form-shell" id="reserve" data-reveal>
+<div class="form-shell" id="reserve" data-reveal="right">
 <p class="form-title"><?= $hasFounder ? '搶創始價' : '留下聯絡方式' ?><span><?= $hasFounder ? '30 秒填完' : '3 個欄位' ?></span></p>
 <?php reserveForm($config); ?>
 </div>
 <?php elseif ($line): ?>
-<div class="form-shell closed" data-reveal><p class="form-title">想先問創始價？</p><p>加官方 LINE，直接問名額和開通方式。</p><div class="stack"><a class="btn btn-primary btn-block" href="<?= esc($line) ?>" target="_blank" rel="noopener" data-pixel-event="Contact">加 LINE 問創始價</a><a class="btn btn-outline btn-block" href="#demo">先看系統畫面</a></div></div>
+<div class="form-shell closed" data-reveal="right"><p class="form-title">想先問創始價？</p><p>加官方 LINE，直接問名額和開通方式。</p><div class="stack"><a class="btn btn-primary btn-block" href="<?= esc($line) ?>" target="_blank" rel="noopener" data-pixel-event="Contact">加 LINE 問創始價</a><a class="btn btn-outline btn-block" href="#demo">先看系統畫面</a></div></div>
 <?php else: ?>
-<div class="form-shell closed" data-reveal><p class="form-title">名額登記準備中</p><p>線上登記開放後就能卡位。現在先看看系統畫面和創始價。</p><div class="stack"><a class="btn btn-primary btn-block" href="#demo">先看系統畫面</a><a class="btn btn-outline btn-block" href="#pricing">看創始價</a></div></div>
+<div class="form-shell closed" data-reveal="right"><p class="form-title">名額登記準備中</p><p>線上登記開放後就能卡位。現在先看看系統畫面和創始價。</p><div class="stack"><a class="btn btn-primary btn-block" href="#demo">先看系統畫面</a><a class="btn btn-outline btn-block" href="#pricing">看創始價</a></div></div>
 <?php endif; ?>
 <?php endif; ?>
 </div>
 </section>
 
 <section class="section section-slim" id="about"><div class="container about">
-<div><p class="eyebrow">關於 BeautyFlow</p><h2>只做一件事：<br>讓美業預約變簡單。</h2></div>
-<p>BeautyFlow 專做美容、美甲、美睫與 SPA 的預約。從客人第一次點開服務，到你交班對行程，把每天重複的瑣事收進同一個地方。</p>
+<div data-reveal="left"><p class="eyebrow">關於 BeautyFlow</p><h2>只做一件事：<br>讓美業預約變簡單。</h2></div>
+<p data-reveal="right">BeautyFlow 專做美容、美甲、美睫與 SPA 的預約。從客人第一次點開服務，到你交班對行程，把每天重複的瑣事收進同一個地方。</p>
 </div></section>
 
 <section class="section section-slim privacy" id="privacy"><div class="container reading"><h2>隱私與使用說明</h2>
