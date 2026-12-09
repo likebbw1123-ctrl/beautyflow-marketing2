@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#24112b"><title>BeautyFlow｜搶創始價</title><link rel="stylesheet" href="lp.css"><script defer src="experience.js"></script><?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?></head>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#24112b"><title>BeautyFlow｜搶創始價</title><link rel="stylesheet" href="lp.css?v=20261210m"><script defer src="experience.js?v=20261210m"></script><?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?></head>
 <body class="simple"<?= $pixel ? ' data-pixel="'.esc($pixel).'"' : '' ?>>
 <header class="topbar"><div class="container topbar-inner"><a class="logo" href="./"><span class="logo-mark" aria-hidden="true">B</span>BeautyFlow</a></div></header>
 <main class="container"><div class="simple-card">

@@ -12,7 +12,7 @@ if (!$sent) redirect('./');
 $pixel = metaPixelId($config);
 sendCsp($pixel !== '');
 ?>
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#24112b"><title>BeautyFlow｜已收到你的名額登記</title><link rel="stylesheet" href="lp.css"><?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?></head>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#24112b"><title>BeautyFlow｜已收到你的名額登記</title><link rel="stylesheet" href="lp.css?v=20261210m"><?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?></head>
 <body class="simple"<?= $pixel ? ' data-pixel="'.esc($pixel).'" data-lead-event="'.esc('lead-'.$leadEvent).'"' : '' ?>>
 <header class="topbar"><div class="container topbar-inner"><a class="logo" href="./"><span class="logo-mark" aria-hidden="true">B</span>BeautyFlow</a></div></header>
 <main class="container"><div class="simple-card">

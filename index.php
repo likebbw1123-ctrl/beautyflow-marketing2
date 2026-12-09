@@ -83,9 +83,9 @@ $siteUrl = 'https://demo3.alliance168.com/' . basename(__DIR__) . '/';
 <title>BeautyFlow｜讓預約自己發生・美業線上預約</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/NotoSansTC-lp.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="lp.css">
-<script src="reveal.js"></script>
-<script defer src="experience.js"></script>
+<link rel="stylesheet" href="lp.css?v=20261210m">
+<script src="reveal.js?v=20261210m"></script>
+<script defer src="experience.js?v=20261210m"></script>
 <?php if ($pixel): ?><script defer src="pixel.js"></script><?php endif; ?>
 </head>
 <?php

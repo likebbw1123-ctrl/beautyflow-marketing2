@@ -396,3 +396,63 @@ main{overflow-x:hidden;overflow-x:clip}
   .hero-copy>*,.hero-visual,.btn::before,.btn-arrow{animation:none!important}
 }
 @media print{.js [data-reveal]{opacity:1!important;transform:none!important}.sticky-cta{display:none}}
+
+/* ───────── v5 柔和動態（2026-12-10）：首屏光暈緩移、手機示意輕飄、勾勾彈一下、對話一則則滑入、按鈕／卡片微抬、捲動後毛玻璃導覽 ─────────
+   原則：只動 transform／translate／opacity；慢、小、柔。隱藏狀態只在 reveal.js 加上 html.js 後生效；prefers-reduced-motion 時全部停用。 */
+:root{--spring:cubic-bezier(.22,1.2,.36,1);--pop:cubic-bezier(.175,.885,.32,1.275)}
+
+/* 首屏背景：兩團柔光極慢漂移（transform only） */
+.hero-glow{animation:bf-drift-a 20s ease-in-out infinite alternate;}
+.hero::before{content:"";position:absolute;width:460px;height:460px;left:-200px;bottom:-220px;border-radius:50%;background:radial-gradient(circle,rgba(215,178,122,.20),transparent 66%);pointer-events:none;animation:bf-drift-b 26s ease-in-out infinite alternate}
+@keyframes bf-drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-70px,50px,0) scale(1.12)}}
+@keyframes bf-drift-b{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(60px,-40px,0) scale(1.1)}}
+
+/* 首屏手機示意：輕輕上下飄 ±8px（保留原本 5 度傾斜） */
+.hero-visual .hero-phone{animation:bf-phone-float 5s ease-in-out infinite}
+@keyframes bf-phone-float{0%,100%{transform:rotate(5deg) translateY(8px)}50%{transform:rotate(5deg) translateY(-8px)}}
+
+/* 勾勾彈一下（只彈一次） */
+@keyframes bf-pop{0%{opacity:0;transform:scale(.3)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.hero-trust li::before,.float-card .fc-icon{animation:bf-pop .55s var(--pop) .55s both}
+.done-mark{animation:bf-pop .6s var(--pop) .15s both}
+.js [data-reveal] .pros li::before,.js [data-reveal] .checks li::before{opacity:0}
+.js [data-reveal].is-in .pros li::before,.js [data-reveal].is-in .checks li::before{animation:bf-pop .5s var(--pop) both;animation-delay:calc(var(--stagger,0ms) + .35s)}
+.js [data-reveal].is-in .pros li:nth-child(2)::before,.js [data-reveal].is-in .checks li:nth-child(2)::before{animation-delay:calc(var(--stagger,0ms) + .45s)}
+.js [data-reveal].is-in .pros li:nth-child(3)::before,.js [data-reveal].is-in .checks li:nth-child(3)::before{animation-delay:calc(var(--stagger,0ms) + .55s)}
+.js [data-reveal].is-in .pros li:nth-child(n+4)::before,.js [data-reveal].is-in .checks li:nth-child(n+4)::before{animation-delay:calc(var(--stagger,0ms) + .65s)}
+
+/* LINE 對話示意：卡片進畫面後，訊息一則一則滑入（跟著所在比較卡的進場一起觸發） */
+@keyframes bf-bubble{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.js .compare-card[data-reveal]:not(.is-in) .chat>:not(template){opacity:0}
+.js .compare-card[data-reveal].is-in .chat>:not(template){animation:bf-bubble .5s var(--ease) both}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(1){animation-delay:.15s}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(2){animation-delay:.6s}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(3){animation-delay:1.05s}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(4){animation-delay:1.5s}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(5){animation-delay:1.95s}
+.js .compare-card[data-reveal].is-in .chat>:nth-child(6){animation-delay:2.4s}
+
+/* 按鈕／卡片：滑過微抬 3px＋柔和陰影，帶一點回彈；按下輕縮。用 translate 屬性，不影響原本的 transform（傾斜、進場、推薦方案上移） */
+.btn{transition:translate .28s var(--spring),transform .2s var(--ease),box-shadow .28s var(--ease),background .2s}
+.plan3,.price-card,.steps3 li,.industries li,.compare-card,.flow li,.faq details,.float-card{transition:translate .32s var(--spring),box-shadow .32s var(--ease),border-color .25s}
+@media (hover:hover){
+  .btn:hover{translate:0 -3px}
+  .btn-primary:hover{transform:none;box-shadow:0 20px 40px -12px rgba(168,48,95,.85)}
+  .btn-ghost:hover,.btn-light:hover,.btn-outline:hover,.btn-dark:hover{box-shadow:0 14px 30px -14px rgba(22,10,27,.55)}
+  .btn:active{translate:0 -1px}
+  .plan3:hover,.price-card:hover,.steps3 li:hover,.compare-card:hover{translate:0 -4px;box-shadow:0 28px 60px -26px rgba(44,22,54,.45)}
+  .industries li:hover,.flow li:hover,.faq details:hover{translate:0 -3px;box-shadow:0 18px 40px -22px rgba(44,22,54,.5)}
+}
+
+/* 上方導覽：捲動後變固定＋毛玻璃（只有 JS 正常執行時才改成 fixed，沒 JS 維持原本隨頁捲走） */
+body.lp .topbar{transition:background-color .4s ease,box-shadow .4s ease}
+html.nav-fx body.lp .topbar{position:fixed;left:0;right:0;top:0}
+body.lp .topbar.is-scrolled{background:rgba(30,14,38,.66);-webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25);box-shadow:0 10px 30px -18px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.08)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-glow,.hero::before,.hero-visual .hero-phone,.hero-trust li::before,.float-card .fc-icon,.done-mark,
+  .js .compare-card[data-reveal].is-in .chat>:not(template),.js [data-reveal].is-in .pros li::before,.js [data-reveal].is-in .checks li::before{animation:none!important}
+  .js .compare-card[data-reveal]:not(.is-in) .chat>:not(template),.js [data-reveal] .pros li::before,.js [data-reveal] .checks li::before{opacity:1}
+  .btn:hover,.plan3:hover,.price-card:hover,.steps3 li:hover,.compare-card:hover,.industries li:hover,.flow li:hover,.faq details:hover{translate:none}
+}
+@media print{.js .compare-card[data-reveal] .chat>:not(template),.js [data-reveal] .pros li::before,.js [data-reveal] .checks li::before{opacity:1!important;animation:none!important}body.lp .topbar{position:absolute!important;background:none!important}}

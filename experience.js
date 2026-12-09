@@ -36,3 +36,14 @@
     if (watched.length) sticky.classList.add('is-hidden');
   }
 })();
+
+// 上方導覽：捲動超過一點點後加上毛玻璃底；只有這段 JS 正常執行時，導覽才改成固定在頂端（html.nav-fx）
+(() => {
+  const bar = document.querySelector('body.lp .topbar');
+  if (!bar) return;
+  document.documentElement.classList.add('nav-fx');
+  let ticking = false;
+  const update = () => { ticking = false; bar.classList.toggle('is-scrolled', window.scrollY > 16); };
+  update();
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+})();
