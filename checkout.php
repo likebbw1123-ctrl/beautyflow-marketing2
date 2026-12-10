@@ -18,7 +18,7 @@ try {
     redirect('account.php#upgrade');
 }
 $host = parse_url($form['action'], PHP_URL_SCHEME) . '://' . parse_url($form['action'], PHP_URL_HOST);
-header("Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'self' $host; frame-ancestors 'none'; base-uri 'none'", true);
+header("Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self' 'sha256-DR+l8bgw87YzpXekjksFpbyWpq8XV7fiGkA3WOtIvtQ='; script-src 'self' https://boss168.tw; form-action 'self' $host; frame-ancestors 'none'; base-uri 'none'", true);
 memberHead('前往付款', 'ac-auth ac-auth-solo');
 ?>
 <main class="auth auth-solo"><section class="auth-card ac-center">

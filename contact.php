@@ -46,4 +46,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <p class="lead gap-b">3 個欄位、30 秒填完。我們照登記順序，用你留的 LINE 或電話聯繫你、說明開通方式。</p>
 <?php reserveForm($config,$values,$error); ?>
 <?php if (!empty($config['line'])): ?><div class="stack"><a class="btn btn-outline btn-block" href="<?= esc($config['line']) ?>" target="_blank" rel="noopener" data-pixel-event="Contact">加官方 LINE 直接問</a></div><?php endif; ?>
-</div></main></body></html>
+</div></main><script src="https://boss168.tw/backbar.js" defer></script></body></html>

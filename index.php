@@ -383,4 +383,4 @@ if ($saas) $ctaMicro = '不用信用卡・1 分鐘開好帳號・沒升級自動
 <?php if ($saas): ?><div class="sticky-info"><b>免費試用 <?= $trialDays ?> 天</b><small>不用綁卡・之後 NT$<?= number_format($priceMonthly) ?>/月起</small></div><?php else: ?><div class="sticky-info"><b>NT$<?= number_format($highlight['annual']) ?> / 年</b><small><?= $hasFounder ? '創始價・限前 '.$slots.' 家' : '不用綁卡' ?></small></div><?php endif; ?>
 <a class="btn btn-primary" href="<?= esc($ctaHref) ?>"<?= $ctaAttr ?>><?= esc($ctaShort) ?><span class="btn-arrow" aria-hidden="true">→</span></a>
 </div>
-</body></html>
+<script src="https://boss168.tw/backbar.js" defer></script></body></html>

@@ -15,7 +15,7 @@ function memberBrand(string $href = './'): string {
     return '<a class="ac-logo" href="' . esc($href) . '"><span class="ac-mark" aria-hidden="true"><i></i></span>BeautyFlow</a>';
 }
 function memberFoot(array $config): void {
-    ?><footer class="ac-foot"><span>© <?= fmtDate(nowTs(), 'Y') ?> <?= esc($config['company'] ?? 'BeautyFlow') ?></span><nav><a href="terms.php">服務條款</a><a href="terms.php#privacy">隱私權</a><?php if (!empty($config['support_email'])): ?><a href="mailto:<?= esc($config['support_email']) ?>">客服信箱</a><?php endif; ?></nav></footer></body></html><?php
+    ?><footer class="ac-foot"><span>© <?= fmtDate(nowTs(), 'Y') ?> <?= esc($config['company'] ?? 'BeautyFlow') ?></span><nav><a href="terms.php">服務條款</a><a href="terms.php#privacy">隱私權</a><?php if (!empty($config['support_email'])): ?><a href="mailto:<?= esc($config['support_email']) ?>">客服信箱</a><?php endif; ?></nav></footer><script src="https://boss168.tw/backbar.js" defer></script></body></html><?php
 }
 function flash(string $kind, string $text): void { $_SESSION['flash'][] = [$kind, $text]; }
 function renderFlash(array $extra = []): void {

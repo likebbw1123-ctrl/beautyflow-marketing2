@@ -23,4 +23,4 @@ sendCsp($pixel !== '');
 <p class="ref">參考編號 <?= esc($sent) ?></p>
 <ol class="flow"><li><span>1</span><div><b>我們聯繫你</b><small>確認店型、服務項目和使用人數。</small></div></li><li><span>2</span><div><b>帶你看實際操作</b><small>依你的店，說明預約頁和行事曆怎麼用。</small></div></li><li><span>3</span><div><b>同意了再開通</b><small>方案內容你點頭，才需要年繳。</small></div></li></ol>
 <div class="stack"><?php if (!empty($config['line'])): ?><a class="btn btn-primary btn-block" href="<?= esc($config['line']) ?>" target="_blank" rel="noopener" data-pixel-event="Contact">加官方 LINE，更快聯繫</a><?php endif; ?><a class="btn btn-outline btn-block" href="./#demo">再看一次系統畫面</a></div>
-</div></main></body></html>
+</div></main><script src="https://boss168.tw/backbar.js" defer></script></body></html>

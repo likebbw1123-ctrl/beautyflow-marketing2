@@ -9,11 +9,14 @@ function reviewSite(): bool {
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 // 預設 CSP；啟用 Meta Pixel 的頁面會呼叫 sendCsp(true) 覆寫成允許 Facebook 網域的版本。
+// script-src 另允許 https://boss168.tw：「← 回 BOSS168」返回按鈕（backbar.js），只在從 boss168.tw 進來時顯示。
 function sendCsp(bool $pixel = false): void {
     $fb = $pixel ? ' https://connect.facebook.net' : '';
     $fbImg = $pixel ? ' https://www.facebook.com' : '';
     $fbConnect = $pixel ? ' https://www.facebook.com https://connect.facebook.net' : '';
-    header("Content-Security-Policy: default-src 'self'; img-src 'self'$fbImg; style-src 'self'; script-src 'self'$fb; connect-src 'self'$fbConnect; form-action 'self'; frame-ancestors 'none'; base-uri 'none'", true);
+    // backbar.js 把樣式以行內 <style> 放進 Shadow DOM，仍受本頁 style-src 管；用雜湊只放行這一段樣式，不開 'unsafe-inline'。
+    $bbStyle = 'sha256-DR+l8bgw87YzpXekjksFpbyWpq8XV7fiGkA3WOtIvtQ=';
+    header("Content-Security-Policy: default-src 'self'; img-src 'self'$fbImg; style-src 'self' '$bbStyle'; script-src 'self' https://boss168.tw$fb; connect-src 'self'$fbConnect; form-action 'self'; frame-ancestors 'none'; base-uri 'none'", true);
 }
 sendCsp();
 header('Cache-Control: no-store');
